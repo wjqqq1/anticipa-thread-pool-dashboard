@@ -24,10 +24,14 @@ defineProps<{
   align-items: center;
   gap: 12px;
   padding: 12px 16px;
-  background: var(--bg-color);
-  border-radius: 10px;
-  border: 1px solid var(--border-color);
-  max-width: 500px;
+  background: linear-gradient(135deg, var(--primary-bg), rgba(224, 231, 255, 0.5));
+  border-radius: 12px;
+  border: 1px solid rgba(99, 102, 241, 0.1);
+  transition: var(--transition-smooth);
+}
+
+.thinking-block:hover {
+  border-color: rgba(99, 102, 241, 0.2);
 }
 
 .thinking-dots {
@@ -37,8 +41,8 @@ defineProps<{
 }
 
 .dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--primary-color);
   animation: thinkingBounce 1.2s ease-in-out infinite;
@@ -49,7 +53,7 @@ defineProps<{
 
 @keyframes thinkingBounce {
   0%, 80%, 100% { transform: scale(0.5); opacity: 0.3; }
-  40% { transform: scale(1); opacity: 1; }
+  40% { transform: scale(1.1); opacity: 1; }
 }
 
 .thinking-text {
@@ -62,14 +66,16 @@ defineProps<{
   font-size: 11px;
   font-weight: 600;
   color: white;
-  background: var(--primary-color);
-  padding: 1px 7px;
-  border-radius: 4px;
+  background: var(--gradient-primary);
+  padding: 2px 10px;
+  border-radius: 6px;
   white-space: nowrap;
+  letter-spacing: 0.02em;
 }
 
 .step-content {
   font-size: 13px;
   color: var(--text-secondary);
+  line-height: 1.5;
 }
 </style>

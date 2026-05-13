@@ -1,36 +1,108 @@
 :root {
+  /* ── Primary: Deep Indigo ── */
   --primary-color: #6366f1;
   --primary-light: #818cf8;
   --primary-dark: #4f46e5;
   --primary-bg: #eef2ff;
+  --primary-50: #eef2ff;
+  --primary-100: #e0e7ff;
+  --primary-200: #c7d2fe;
+  --primary-300: #a5b4fc;
+  --primary-400: #818cf8;
+  --primary-500: #6366f1;
+  --primary-600: #4f46e5;
+  --primary-700: #4338ca;
+  --primary-800: #3730a3;
+  --primary-900: #312e81;
+
+  /* ── Accent: Ice Blue (科技感点缀) ── */
+  --accent-cyan: #22d3ee;
+  --accent-cyan-dim: rgba(34, 211, 238, 0.15);
+  --accent-blue: #38bdf8;
+  --accent-blue-dim: rgba(56, 189, 248, 0.12);
+
+  /* ── Semantic ── */
   --success-color: #10b981;
   --warning-color: #f59e0b;
   --danger-color: #ef4444;
   --info-color: #3b82f6;
 
-  --bg-color: #f8fafc;
+  /* ── Surfaces ── */
+  --bg-color: #f1f5f9;
   --bg-white: #ffffff;
-  --bg-sidebar: #1e1e2d;
-  --bg-sidebar-hover: #2a2a3c;
-  --bg-sidebar-active: #32324d;
+  --bg-sidebar: #0f0f1a;
+  --bg-sidebar-hover: #1a1a2e;
+  --bg-sidebar-active: #252542;
 
-  --text-primary: #1e293b;
-  --text-secondary: #64748b;
+  /* ── Text ── */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
   --text-tertiary: #94a3b8;
   --text-white: #ffffff;
-  --text-sidebar: #a2a3b7;
+  --text-sidebar: #8b8ca7;
   --text-sidebar-active: #ffffff;
 
+  /* ── Borders ── */
   --border-color: #e2e8f0;
   --border-light: #f1f5f9;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  /* ── Shadows ── */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.08), 0 4px 8px -2px rgba(0, 0, 0, 0.04);
+  --shadow-xl: 0 20px 40px -8px rgba(0, 0, 0, 0.12);
+  --shadow-primary: 0 8px 24px -4px rgba(99, 102, 241, 0.2);
+  --shadow-primary-lg: 0 16px 40px -8px rgba(99, 102, 241, 0.25);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow-card-hover: 0 8px 24px -4px rgba(0, 0, 0, 0.08);
 
+  /* ── Layout ── */
   --header-height: 60px;
   --sidebar-width: 240px;
   --sidebar-collapsed-width: 64px;
+
+  /* ── Gradients ── */
+  --gradient-primary: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+  --gradient-primary-hover: linear-gradient(135deg, #818cf8 0%, #6366f1 100%);
+  --gradient-dark: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #0f0f1a 100%);
+  --gradient-brand: linear-gradient(135deg, #6366f1 0%, #818cf8 50%, #22d3ee 100%);
+  --gradient-subtle: linear-gradient(180deg, var(--bg-color) 0%, var(--bg-white) 100%);
+
+  /* ── AI Chat Special Tokens ── */
+  --ai-sidebar-bg: #0c0c1d;
+  --ai-sidebar-surface: #161633;
+  --ai-sidebar-hover: #1e1e42;
+  --ai-sidebar-active: rgba(99, 102, 241, 0.15);
+  --ai-sidebar-border: rgba(255, 255, 255, 0.06);
+  --ai-sidebar-text: #8b8ca7;
+  --ai-sidebar-text-active: #ffffff;
+
+  --ai-msg-user-bg: var(--gradient-primary);
+  --ai-msg-assistant-bg: #f4f4fb;
+  --ai-msg-assistant-border: rgba(99, 102, 241, 0.06);
+
+  --ai-composer-bg: #ffffff;
+  --ai-composer-border: #e5e7eb;
+  --ai-composer-focus-border: var(--primary-color);
+  --ai-composer-glow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+
+  --ai-status-bg: rgba(99, 102, 241, 0.06);
+  --ai-status-border: rgba(99, 102, 241, 0.12);
+  --ai-status-text: var(--primary-dark);
+
+  --ai-welcome-gradient: linear-gradient(135deg, #6366f1 0%, #818cf8 40%, #22d3ee 100%);
+  --ai-welcome-glow: 0 20px 60px -15px rgba(99, 102, 241, 0.35);
+  --ai-welcome-card-bg: rgba(255, 255, 255, 0.8);
+  --ai-welcome-card-border: rgba(99, 102, 241, 0.08);
+  --ai-welcome-card-hover: rgba(99, 102, 241, 0.06);
+
+  --ai-avatar-gradient: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+  --ai-user-avatar-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+
+  /* ── Transitions ── */
+  --transition-fast: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-elegant: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 * {
@@ -67,7 +139,11 @@ a {
   background: #a8a8a8;
 }
 
-/* Element Plus overrides */
+/* ═══════════════════════════════════════
+   Element Plus — Elevated Overrides
+   ═══════════════════════════════════════ */
+
+/* ── Button ── */
 .el-button--primary {
   --el-button-bg-color: var(--primary-color);
   --el-button-border-color: var(--primary-color);
@@ -77,28 +153,84 @@ a {
   --el-button-active-border-color: var(--primary-dark);
 }
 
-.el-menu {
-  border-right: none !important;
+.el-button--primary:not(.is-disabled):hover {
+  box-shadow: var(--shadow-primary);
+  transform: translateY(-1px);
+  transition: var(--transition-smooth);
 }
 
-.el-dialog {
-  --el-dialog-border-radius: 12px;
+.el-button--primary:not(.is-disabled):active {
+  transform: translateY(0);
+  box-shadow: none;
 }
 
+/* ── Card ── */
 .el-card {
-  --el-card-border-radius: 10px;
-  --el-card-padding: 20px;
+  --el-card-border-radius: 14px;
+  --el-card-padding: 24px;
   border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-card);
+  transition: var(--transition-smooth);
 }
 
+.el-card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* ── Table ── */
 .el-table {
-  --el-table-border-color: var(--border-color);
+  --el-table-border-color: var(--border-light);
+  --el-table-header-bg-color: var(--bg-color);
+  --el-table-row-hover-bg-color: var(--primary-50);
 }
 
 .el-table th.el-table__cell {
-  background-color: var(--bg-color);
+  background-color: var(--bg-color) !important;
   color: var(--text-secondary);
   font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.el-table td.el-table__cell {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-light);
+  transition: var(--transition-fast);
+}
+
+.el-table .el-table__row:hover td {
+  background-color: var(--primary-50) !important;
+}
+
+.el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
+  background-color: var(--bg-color);
+}
+
+/* ── Tag ── */
+.el-tag {
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+/* ── Dialog ── */
+.el-dialog {
+  --el-dialog-border-radius: 16px;
+}
+
+/* ── Drawer ── */
+.el-drawer {
+  --el-drawer-border-radius: 16px 0 0 16px;
+}
+
+/* ── Input ── */
+.el-input__wrapper {
+  transition: var(--transition-fast);
+}
+
+/* ── Menu ── */
+.el-menu {
+  border-right: none !important;
 }
 
 /* Transitions */

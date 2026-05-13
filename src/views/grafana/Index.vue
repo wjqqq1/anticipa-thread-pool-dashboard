@@ -5,100 +5,106 @@
         <h2 class="page-title">Grafana 监控</h2>
         <p class="page-desc">实时监控线程池运行指标和性能</p>
       </div>
+      <div class="page-header-actions" v-if="grafanaConfig.configured">
+        <el-button @click="openInNewTab" :icon="Link" plain>新窗口打开</el-button>
+        <el-button @click="refreshIframe" :icon="Refresh" plain>刷新</el-button>
+      </div>
     </div>
 
-    <el-card shadow="never" class="main-card">
-      <div class="grafana-placeholder">
-        <div class="placeholder-icon">
-          <el-icon :size="64"><DataAnalysis /></el-icon>
+    <!-- Grafana iframe 嵌入 -->
+    <el-card shadow="never" class="main-card" v-if="grafanaConfig.configured && grafanaConfig.url">
+      <div class="iframe-container">
+        <iframe
+          ref="grafanaIframe"
+          :src="grafanaConfig.url"
+          class="grafana-iframe"
+          frameborder="0"
+          allowfullscreen
+        ></iframe>
+        <div class="iframe-loading" v-if="loading">
+          <el-icon class="is-loading" :size="32"><Loading /></el-icon>
+          <span>正在加载 Grafana 面板...</span>
         </div>
-        <h3 class="placeholder-title">Grafana 监控面板</h3>
-        <p class="placeholder-desc">
-          此处将嵌入 Grafana 仪表盘，实时展示线程池的运行状态、
-          队列积压情况、拒绝次数等核心指标。
-        </p>
-        <el-button type="primary" @click="openGrafana" class="open-btn">
-          <el-icon><Link /></el-icon>
-          打开 Grafana 仪表盘
-        </el-button>
       </div>
     </el-card>
 
-    <!-- Mock Dashboard Preview -->
-    <el-row :gutter="20" class="metrics-row">
-      <el-col :span="8" v-for="metric in metrics" :key="metric.title">
-        <el-card shadow="never" class="metric-card">
-          <div class="metric-header">
-            <span class="metric-title">{{ metric.title }}</span>
-            <el-tag :type="metric.status" size="small" effect="plain">{{ metric.statusText }}</el-tag>
-          </div>
-          <div class="metric-chart">
-            <div class="mini-chart">
-              <div
-                v-for="(val, i) in metric.data"
-                :key="i"
-                class="chart-bar"
-                :style="{ height: val + '%', background: metric.color }"
-              ></div>
+    <!-- 未配置 Grafana 时的引导 -->
+    <el-card shadow="never" class="main-card" v-else-if="!grafanaConfig.configured">
+      <div class="grafana-unconfigured">
+        <div class="unconfigured-icon">
+          <el-icon :size="64"><DataAnalysis /></el-icon>
+        </div>
+        <h3 class="unconfigured-title">Grafana 尚未配置</h3>
+        <p class="unconfigured-desc">
+          在后端配置文件 <code>application.yaml</code> 中设置
+          <code>anticipa.grafana.url</code>，即可在此处嵌入 Grafana 监控面板。
+        </p>
+        <div class="config-guide">
+          <div class="guide-step">
+            <span class="step-number">1</span>
+            <div class="step-content">
+              <span class="step-title">部署 Grafana</span>
+              <span class="step-desc">通过 Docker 启动 Grafana，并连接 Prometheus 数据源</span>
             </div>
           </div>
-          <div class="metric-footer">
-            <span class="metric-value">{{ metric.current }}</span>
-            <span class="metric-label">{{ metric.unit }}</span>
+          <div class="guide-step">
+            <span class="step-number">2</span>
+            <div class="step-content">
+              <span class="step-title">导入 Dashboard</span>
+              <span class="step-desc">导入 oneThread 官方 Grafana Dashboard JSON 模板</span>
+            </div>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+          <div class="guide-step">
+            <span class="step-number">3</span>
+            <div class="step-content">
+              <span class="step-title">配置 URL</span>
+              <span class="step-desc">将 Grafana 面板 URL 填入 <code>anticipa.grafana.url</code> 配置项</span>
+            </div>
+          </div>
+        </div>
+        <div class="config-example">
+          <code>anticipa.grafana.url=http://localhost:3000/d/xxx?orgId=1&amp;from=now-6h&amp;to=now&amp;theme=light&amp;kiosk=true</code>
+        </div>
+      </div>
+    </el-card>
   </div>
 </template>
 
 <script setup lang="ts">
+defineOptions({ name: 'Grafana' })
 import { ref, onMounted } from 'vue'
 import { grafanaApi } from '@/api'
+import { Link, Refresh, Loading, DataAnalysis } from '@element-plus/icons-vue'
 
-const grafanaUrl = ref('')
+const grafanaConfig = ref<{ configured: boolean; url: string }>({ configured: false, url: '' })
+const grafanaIframe = ref<HTMLIFrameElement>()
+const loading = ref(true)
 
 onMounted(async () => {
   try {
-    grafanaUrl.value = await grafanaApi.getUrl()
+    const config = await grafanaApi.getConfig()
+    grafanaConfig.value = config
   } catch {
-    grafanaUrl.value = 'https://grafana.com/d/onethread-dashboard'
+    grafanaConfig.value = { configured: false, url: '' }
   }
 })
 
-function openGrafana() {
-  window.open(grafanaUrl.value, '_blank')
+function openInNewTab() {
+  if (grafanaConfig.value.url) {
+    window.open(grafanaConfig.value.url, '_blank')
+  }
 }
 
-const metrics = [
-  {
-    title: '活跃线程数',
-    status: 'success' as const,
-    statusText: '正常',
-    color: '#6366f1',
-    current: '156',
-    unit: '当前活跃',
-    data: [30, 45, 60, 40, 55, 70, 65, 50, 75, 60, 45, 55, 80, 65, 50, 45, 60, 55, 70, 60],
-  },
-  {
-    title: '队列使用率',
-    status: 'warning' as const,
-    statusText: '偏高',
-    color: '#f59e0b',
-    current: '45%',
-    unit: '平均使用率',
-    data: [20, 35, 50, 40, 55, 60, 45, 50, 65, 55, 45, 50, 70, 55, 40, 35, 50, 45, 55, 50],
-  },
-  {
-    title: '请求拒绝数',
-    status: 'danger' as const,
-    statusText: '有拒绝',
-    color: '#ef4444',
-    current: '12',
-    unit: '今日累计',
-    data: [0, 0, 2, 1, 3, 5, 2, 1, 4, 3, 1, 0, 2, 3, 5, 4, 2, 1, 3, 2],
-  },
-]
+function refreshIframe() {
+  loading.value = true
+  if (grafanaIframe.value) {
+    grafanaIframe.value.src = grafanaIframe.value.src
+  }
+}
+
+function onIframeLoad() {
+  loading.value = false
+}
 </script>
 
 <style scoped>
@@ -107,6 +113,9 @@ const metrics = [
 }
 
 .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 24px;
 }
 
@@ -127,17 +136,61 @@ const metrics = [
   color: var(--text-secondary);
 }
 
-.main-card {
-  border-radius: 12px;
-  margin-bottom: 20px;
+.page-header-actions {
+  display: flex;
+  gap: 8px;
 }
 
-.grafana-placeholder {
+.main-card {
+  border-radius: 12px;
+}
+
+.iframe-container {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 200px);
+  min-height: 600px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.grafana-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 8px;
+}
+
+.grafana-iframe:focus {
+  outline: none;
+}
+
+.iframe-loading {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--bg-white, #fff);
+  color: var(--text-secondary);
+  font-size: 14px;
+  border-radius: 8px;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+/* 未配置状态 */
+.grafana-unconfigured {
   text-align: center;
   padding: 60px 20px;
 }
 
-.placeholder-icon {
+.unconfigured-icon {
   width: 100px;
   height: 100px;
   border-radius: 20px;
@@ -149,82 +202,101 @@ const metrics = [
   color: var(--primary-color);
 }
 
-.placeholder-title {
+.unconfigured-title {
   font-size: 20px;
   font-weight: 600;
   color: var(--text-primary);
   margin-bottom: 12px;
 }
 
-.placeholder-desc {
+.unconfigured-desc {
   font-size: 14px;
   color: var(--text-secondary);
   max-width: 500px;
-  margin: 0 auto 24px;
+  margin: 0 auto 32px;
   line-height: 1.6;
 }
 
-.open-btn {
-  height: 44px;
-  padding: 0 28px;
+.unconfigured-desc code {
+  background: rgba(99, 102, 241, 0.08);
+  color: #6366f1;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.config-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 480px;
+  margin: 0 auto 32px;
+  text-align: left;
+}
+
+.guide-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--bg-color);
   border-radius: 10px;
-  font-size: 15px;
+  border: 1px solid var(--border-light);
 }
 
-.metrics-row {
-  margin-bottom: 20px;
-}
-
-.metric-card {
-  border-radius: 12px;
-}
-
-.metric-header {
+.step-number {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--primary-color);
+  color: #fff;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 
-.metric-title {
+.step-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.step-title {
   font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
 }
 
-.metric-chart {
-  margin-bottom: 12px;
-}
-
-.mini-chart {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 60px;
-}
-
-.chart-bar {
-  flex: 1;
-  border-radius: 2px 2px 0 0;
-  transition: height 0.3s ease;
-  min-height: 2px;
-  opacity: 0.7;
-}
-
-.metric-footer {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-}
-
-.metric-value {
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.metric-label {
-  font-size: 13px;
+.step-desc {
+  font-size: 12px;
   color: var(--text-tertiary);
+}
+
+.step-desc code {
+  background: rgba(99, 102, 241, 0.08);
+  color: #6366f1;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 11px;
+}
+
+.config-example {
+  background: var(--bg-color);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 12px 16px;
+  max-width: 600px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.config-example code {
+  font-size: 12px;
+  color: var(--text-secondary);
+  word-break: break-all;
+  line-height: 1.6;
 }
 </style>

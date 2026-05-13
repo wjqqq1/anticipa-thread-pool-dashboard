@@ -1,13 +1,19 @@
 import axios from 'axios'
 import type { InternalAxiosRequestConfig, AxiosResponse, AxiosRequestConfig } from 'axios'
-import { ElMessageBox } from 'element-plus'
+import { ElNotification } from 'element-plus'
 
 // 通过 Vite 代理转发到后端，避免跨域问题
-// 开发环境: 请求 → localhost:3001/api/xxx → Vite代理 → localhost:9010/api/onethread-dashboard/xxx
+// 开发环境: 请求 → localhost:3001/api/anticipa-dashboard/xxx → Vite代理 → localhost:9010/api/anticipa-dashboard/xxx
 const instance = axios.create({
-  baseURL: '/api',
+  baseURL: '/api/anticipa-dashboard',
   timeout: 30000,
 })
+
+// 清除认证信息并跳转登录
+function redirectToLogin() {
+  localStorage.removeItem('auth')
+  window.location.hash = '#/login'
+}
 
 // Request interceptor - attach token
 instance.interceptors.request.use(
@@ -33,7 +39,18 @@ instance.interceptors.response.use(
     const body = response.data
     // If response has standard { code, data, message } wrapper, extract inner data
     if (body && typeof body === 'object' && 'code' in body) {
-      if (body.code === 0) {
+      // Business-level 401 — token invalid or expired
+      if (body.code === 401) {
+        ElNotification({
+          title: '登录已过期',
+          message: body.message || '请重新登录',
+          type: 'warning',
+          duration: 3000,
+        })
+        redirectToLogin()
+        return Promise.reject(new Error(body.message || '未登录'))
+      }
+      if (body.code === 0 || body.code === '0' || body.code === 200) {
         return body.data
       }
       // Non-zero code — reject so callers can catch errors
@@ -44,13 +61,13 @@ instance.interceptors.response.use(
   },
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem('auth')
-      ElMessageBox.alert('您还未登录或登录已过期，请重新登录', '提示', {
+      ElNotification({
+        title: '登录已过期',
+        message: '请重新登录',
         type: 'warning',
-        confirmButtonText: '去登录',
-      }).then(() => {
-        window.location.hash = '#/login'
+        duration: 3000,
       })
+      redirectToLogin()
       return Promise.reject(error)
     }
     return Promise.reject(error)

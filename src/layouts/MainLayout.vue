@@ -3,9 +3,21 @@
     <aside class="sidebar" :class="{ collapsed: appStore.sidebarCollapsed }">
       <div class="sidebar-header">
         <div class="logo">
-          <div class="logo-icon">
-            <el-icon :size="24"><Odometer /></el-icon>
-          </div>
+          <svg class="sidebar-logo-svg" viewBox="0 0 48 48" width="32" height="32">
+            <defs>
+              <linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#60A5FA" />
+                <stop offset="100%" stop-color="#818CF8" />
+              </linearGradient>
+            </defs>
+            <!-- Ripples -->
+            <path d="M 6 38 Q 24 43 42 38" fill="none" stroke="url(#lg)" stroke-width="0.8" stroke-linecap="round" opacity="0.3"/>
+            <path d="M 12 28 Q 24 32 36 28" fill="none" stroke="url(#lg)" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+            <path d="M 18 18 Q 24 21 30 18" fill="none" stroke="url(#lg)" stroke-width="1.5" stroke-linecap="round"/>
+            <!-- AI spark -->
+            <circle cx="24" cy="9" r="2.5" fill="url(#lg)"/>
+            <circle cx="24" cy="9" r="1" fill="#ffffff" opacity="0.85"/>
+          </svg>
           <transition name="fade">
             <span v-show="!appStore.sidebarCollapsed" class="logo-text">Anticipa</span>
           </transition>
@@ -15,16 +27,17 @@
         :default-active="currentRoute"
         :collapse="appStore.sidebarCollapsed"
         :collapse-transition="false"
-        background-color="#1e1e2d"
-        text-color="#a2a3b7"
+        background-color="#0f0f1a"
+        text-color="#8b8ca7"
         active-text-color="#ffffff"
         router
         class="sidebar-menu"
       >
-        <el-menu-item index="/dashboard">
+        <!-- 概览菜单项 (temporarily hidden) -->
+        <!-- <el-menu-item index="/dashboard">
           <el-icon><Odometer /></el-icon>
           <template #title>概览</template>
-        </el-menu-item>
+        </el-menu-item> -->
         <el-menu-item index="/services">
           <el-icon><Monitor /></el-icon>
           <template #title>服务列表</template>
@@ -47,10 +60,20 @@
           <el-icon><DataAnalysis /></el-icon>
           <template #title>Grafana 监控</template>
         </el-menu-item>
-        <el-menu-item index="/ai">
-          <el-icon><MagicStick /></el-icon>
-          <template #title>AI 助手</template>
-        </el-menu-item>
+        <el-sub-menu index="/ai">
+          <template #title>
+            <el-icon><MagicStick /></el-icon>
+            <span>AI 助手</span>
+          </template>
+          <el-menu-item index="/ai">
+            <el-icon><ChatDotRound /></el-icon>
+            <span>AI 对话</span>
+          </el-menu-item>
+          <el-menu-item index="/ai/scheduled-tasks">
+            <el-icon><Timer /></el-icon>
+            <span>AI 定时分析</span>
+          </el-menu-item>
+        </el-sub-menu>
       </el-menu>
     </aside>
     <div class="main-area" :class="{ collapsed: appStore.sidebarCollapsed }">
@@ -63,8 +86,13 @@
             </el-icon>
           </el-button>
           <el-breadcrumb separator="/">
-            <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
-            <el-breadcrumb-item v-if="route.meta?.title">{{ route.meta.title }}</el-breadcrumb-item>
+            <el-breadcrumb-item
+              v-for="(item, index) in breadcrumbs"
+              :key="index"
+              :to="item.path ? { path: item.path } : undefined"
+            >
+              {{ item.title }}
+            </el-breadcrumb-item>
           </el-breadcrumb>
         </div>
         <div class="header-right">
@@ -97,11 +125,34 @@
           </el-dropdown>
         </div>
       </header>
+
+      <!-- ═══ Tab Bar ═══ -->
+      <div class="tab-bar">
+        <div class="tab-list">
+          <div
+            v-for="tab in tabsStore.tabs"
+            :key="tab.path"
+            class="tab-item"
+            :class="{ active: tab.path === tabsStore.activeTabPath }"
+            @click="switchTab(tab)"
+          >
+            <span class="tab-title">{{ tab.title }}</span>
+            <span
+              v-if="tab.closable"
+              class="tab-close"
+              @click.stop="closeTab(tab)"
+            >
+              <el-icon :size="12"><Close /></el-icon>
+            </span>
+          </div>
+        </div>
+      </div>
+
       <main class="main-content">
         <router-view v-slot="{ Component }">
-          <transition name="slide-fade" mode="out-in">
-            <component :is="Component" />
-          </transition>
+          <keep-alive :include="tabsStore.cachedNames">
+            <component :is="Component" :key="route.fullPath" />
+          </keep-alive>
         </router-view>
       </main>
     </div>
@@ -109,17 +160,61 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
-import { useAuthStore, useAppStore } from '@/stores'
+import { Close } from '@element-plus/icons-vue'
+import { useAuthStore, useAppStore, useTabsStore } from '@/stores'
+import type { TabItem } from '@/stores/tabs'
+
+interface BreadcrumbItem {
+  title: string
+  path?: string
+}
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const appStore = useAppStore()
+const tabsStore = useTabsStore()
 
 const currentRoute = computed(() => route.path)
+
+// 监听路由变化，自动添加标签
+watch(
+  () => route.fullPath,
+  () => {
+    if (route.name && route.meta?.title) {
+      tabsStore.addTab(route)
+    }
+  },
+  { immediate: true }
+)
+
+const breadcrumbs = computed<BreadcrumbItem[]>(() => {
+  const meta = route.meta as { breadcrumb?: BreadcrumbItem[] }
+  if (meta?.breadcrumb?.length) {
+    return meta.breadcrumb
+  }
+  const items: BreadcrumbItem[] = [{ title: '首页', path: '/dashboard' }]
+  if (route.meta?.title && route.path !== '/dashboard') {
+    items.push({ title: route.meta.title as string })
+  }
+  return items
+})
+
+function switchTab(tab: TabItem) {
+  if (tab.path === tabsStore.activeTabPath) return
+  router.push({ path: tab.path, query: tab.query })
+}
+
+function closeTab(tab: TabItem) {
+  const redirectPath = tabsStore.closeTab(tab.path)
+  if (redirectPath) {
+    const target = tabsStore.tabs.find((t) => t.path === redirectPath)
+    router.push({ path: redirectPath, query: target?.query })
+  }
+}
 
 function handleCommand(command: string) {
   if (command === 'logout') {
@@ -172,16 +267,9 @@ function handleCommand(command: string) {
   overflow: hidden;
 }
 
-.logo-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
+.sidebar-logo-svg {
   flex-shrink: 0;
+  filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.2));
 }
 
 .logo-text {
@@ -322,6 +410,80 @@ function handleCommand(command: string) {
   font-size: 12px;
 }
 
+/* ═══ Tab Bar ═══ */
+.tab-bar {
+  background: var(--bg-white);
+  border-bottom: 1px solid var(--border-color);
+  padding: 0 16px;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.tab-list {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 6px 0;
+}
+
+.tab-list::-webkit-scrollbar {
+  height: 0;
+}
+
+.tab-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: var(--transition-fast);
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+}
+
+.tab-item:hover {
+  background: var(--bg-color);
+  color: var(--text-primary);
+}
+
+.tab-item.active {
+  background: var(--primary-bg);
+  color: var(--primary-color);
+  font-weight: 500;
+  border-color: rgba(99, 102, 241, 0.15);
+}
+
+.tab-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  color: var(--text-tertiary);
+  transition: var(--transition-fast);
+}
+
+.tab-close:hover {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+}
+
+.tab-item.active .tab-close {
+  color: var(--primary-light);
+}
+
+.tab-item.active .tab-close:hover {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+}
+
+/* ═══ Main Content ═══ */
 .main-content {
   flex: 1;
   overflow-y: auto;

@@ -176,31 +176,36 @@ function formatTime(s: number): string {
 
 <style scoped>
 .approval-card {
-  border: 2px solid var(--border-color);
-  border-radius: 12px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 16px;
   overflow: hidden;
   background: var(--bg-white);
-  max-width: 520px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: var(--transition-smooth);
+}
+
+.approval-card:hover {
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.08);
 }
 
 .approval-card.status-approved {
-  border-color: #bbf7d0;
+  border-color: rgba(16, 185, 129, 0.3);
 }
 
 .approval-card.status-rejected {
-  border-color: #fecaca;
+  border-color: rgba(239, 68, 68, 0.3);
 }
 
 .approval-card.status-timeout {
-  border-color: #fde68a;
+  border-color: rgba(245, 158, 11, 0.3);
 }
 
 .approval-card.risk-high {
-  border-color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.25);
 }
 
 .approval-card.risk-medium {
-  border-color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.25);
 }
 
 /* Header */
@@ -208,34 +213,35 @@ function formatTime(s: number): string {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 16px;
+  padding: 16px 18px;
   border-bottom: 1px solid var(--border-light);
-  background: var(--bg-color);
+  background: linear-gradient(135deg, var(--bg-color) 0%, var(--bg-white) 100%);
 }
 
 .ac-header-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .ac-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: var(--transition-smooth);
 }
 
-.ac-icon.risk-low { background: #dcfce7; color: #16a34a; }
-.ac-icon.risk-medium { background: #fef3c7; color: #d97706; }
-.ac-icon.risk-high { background: #fef2f2; color: #dc2626; }
+.ac-icon.risk-low { background: rgba(16, 185, 129, 0.1); color: #16a34a; }
+.ac-icon.risk-medium { background: rgba(217, 119, 6, 0.1); color: #d97706; }
+.ac-icon.risk-high { background: rgba(220, 38, 38, 0.1); color: #dc2626; }
 
 .ac-header-info {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
 }
 
 .ac-title {
@@ -248,23 +254,25 @@ function formatTime(s: number): string {
 .ac-service {
   font-size: 11px;
   color: var(--text-tertiary);
+  font-weight: 500;
 }
 
 .ac-risk-badge {
   font-size: 11px;
   font-weight: 600;
-  padding: 3px 10px;
+  padding: 4px 12px;
   border-radius: 20px;
   white-space: nowrap;
+  letter-spacing: 0.02em;
 }
 
-.ac-risk-badge.risk-low { background: #dcfce7; color: #16a34a; }
-.ac-risk-badge.risk-medium { background: #fef3c7; color: #d97706; }
-.ac-risk-badge.risk-high { background: #fef2f2; color: #dc2626; }
+.ac-risk-badge.risk-low { background: rgba(16, 185, 129, 0.1); color: #16a34a; }
+.ac-risk-badge.risk-medium { background: rgba(217, 119, 6, 0.1); color: #d97706; }
+.ac-risk-badge.risk-high { background: rgba(220, 38, 38, 0.1); color: #dc2626; }
 
 /* Sections */
 .ac-section {
-  padding: 12px 16px;
+  padding: 14px 18px;
   border-bottom: 1px solid var(--border-light);
 }
 
@@ -275,13 +283,14 @@ function formatTime(s: number): string {
   font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+  letter-spacing: 0.02em;
 }
 
 .ac-reasoning {
   font-size: 13px;
   color: var(--text-primary);
-  line-height: 1.6;
+  line-height: 1.7;
   margin: 0;
 }
 
@@ -289,29 +298,37 @@ function formatTime(s: number): string {
 .ac-params {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .ac-param {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   font-size: 13px;
-  padding: 6px 10px;
+  padding: 8px 12px;
   background: var(--bg-color);
-  border-radius: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border-light);
+  transition: var(--transition-fast);
+}
+
+.ac-param:hover {
+  border-color: var(--border-color);
 }
 
 .ap-label {
   width: 100px;
   color: var(--text-secondary);
   flex-shrink: 0;
+  font-weight: 500;
 }
 
 .ap-old {
   color: #dc2626;
   text-decoration: line-through;
-  font-family: monospace;
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: 12px;
 }
 
 .ap-arrow {
@@ -322,7 +339,8 @@ function formatTime(s: number): string {
 .ap-new {
   color: #16a34a;
   font-weight: 600;
-  font-family: monospace;
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: 12px;
 }
 
 .ap-edit-input {
@@ -332,6 +350,7 @@ function formatTime(s: number): string {
 .ap-edit-btn {
   color: var(--text-tertiary);
   margin-left: auto;
+  transition: var(--transition-fast);
 }
 
 .ap-edit-btn:hover {
@@ -341,27 +360,29 @@ function formatTime(s: number): string {
 /* Risk Tips */
 .ac-risk-tips {
   margin: 0;
-  padding-left: 16px;
+  padding-left: 18px;
   font-size: 12px;
   color: var(--text-secondary);
-  line-height: 1.8;
+  line-height: 1.9;
 }
 
 /* Timer */
 .ac-timer {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 10px 16px;
+  gap: 8px;
+  padding: 12px 18px;
   font-size: 12px;
   color: var(--text-secondary);
   border-bottom: 1px solid var(--border-light);
+  font-weight: 500;
 }
 
 .timer-countdown {
-  font-family: monospace;
+  font-family: 'SF Mono', 'Fira Code', monospace;
   font-weight: 600;
   color: var(--text-primary);
+  font-size: 13px;
 }
 
 .timer-countdown.urgent {
@@ -377,14 +398,16 @@ function formatTime(s: number): string {
 /* Actions */
 .ac-actions {
   display: flex;
-  gap: 8px;
-  padding: 12px 16px;
+  gap: 10px;
+  padding: 14px 18px;
   justify-content: flex-end;
-  background: var(--bg-color);
+  background: linear-gradient(180deg, var(--bg-color) 0%, var(--bg-white) 100%);
 }
 
 .ac-actions .el-button {
-  border-radius: 8px;
+  border-radius: 10px;
+  font-weight: 500;
+  padding: 8px 18px;
 }
 
 /* Result */
@@ -392,13 +415,12 @@ function formatTime(s: number): string {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 16px;
+  padding: 14px 18px;
   font-size: 13px;
   font-weight: 600;
-  background: var(--bg-color);
+  background: linear-gradient(180deg, var(--bg-color) 0%, var(--bg-white) 100%);
 }
 
-.status-approved .ac-result,
 .status-approved .ac-result { color: #16a34a; }
 .status-rejected .ac-result { color: #dc2626; }
 .status-timeout .ac-result { color: #d97706; }

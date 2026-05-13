@@ -33,6 +33,7 @@ export interface ThreadPoolItem {
   namespace: string
   serviceName: string
   dataId: string
+  group?: string
   threadPoolId: string
   corePoolSize: number
   maximumPoolSize: number
@@ -93,9 +94,10 @@ export interface ChatMessage {
 }
 
 export interface ChatSession {
-  id: string
+  sessionId: string
   title: string
-  updatedAt: number
+  createTime: number
+  messageCount?: number
   lastMessage?: string
 }
 

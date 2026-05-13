@@ -16,7 +16,6 @@ export default defineConfig({
       '/api/': {
         target: 'http://localhost:9010',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, '/api/onethread-dashboard'),
         ws: true,
       },
     },

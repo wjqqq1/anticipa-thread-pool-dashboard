@@ -13,8 +13,14 @@
     </div>
 
     <el-card shadow="never" class="main-card">
-      <el-table :data="list || []" stripe v-loading="loading" style="width: 100%">
-        <el-table-column prop="networkAddress" label="节点地址" width="170" />
+      <el-table
+        :data="list || []"
+        stripe
+        v-loading="loading"
+        style="width: 100%"
+        :header-cell-style="{ background: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)', fontWeight: 600 }"
+      >
+        <el-table-column prop="networkAddress" label="节点地址" min-width="150" show-overflow-tooltip />
         <el-table-column prop="activeProfile" label="运行环境" width="100">
           <template #default="{ row }">
             <el-tag :type="row.activeProfile === 'prod' ? 'danger' : 'info'" size="small" effect="light">{{ row.activeProfile }}</el-tag>
@@ -25,7 +31,7 @@
         <el-table-column prop="keepAliveTime" label="保活时间" width="90" align="center">
           <template #default="{ row }">{{ row.keepAliveTime }}s</template>
         </el-table-column>
-        <el-table-column prop="workQueueName" label="队列类型" width="160" />
+        <el-table-column prop="workQueueName" label="队列类型" min-width="140" show-overflow-tooltip />
         <el-table-column label="队列使用" width="180">
           <template #default="{ row }">
             <div class="queue-usage">
@@ -80,6 +86,7 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({ name: 'ThreadPoolInstances' })
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { threadPoolApi } from '@/api'
@@ -97,7 +104,9 @@ onMounted(async () => {
   if (namespace && serviceName && threadPoolId) {
     loading.value = true
     try {
-      list.value = await threadPoolApi.getInstancesList(namespace, serviceName, threadPoolId)
+      const result: any = await threadPoolApi.getInstancesList(namespace, serviceName, threadPoolId)
+      // API returns { items: [...], total: ... } or plain array — handle both
+      list.value = result?.items ?? (Array.isArray(result) ? result : [])
     } catch {
       list.value = []
     } finally {
@@ -117,7 +126,7 @@ function getQueueUsageColor(percent: number) {
   return '#10b981'
 }
 
-async function viewDetail(row: InstanceItem) {
+function viewDetail(row: InstanceItem) {
   detail.value = row
   drawerVisible.value = true
 }
@@ -158,6 +167,22 @@ async function viewDetail(row: InstanceItem) {
 
 .main-card {
   border-radius: 12px;
+}
+
+.main-card :deep(.el-table) {
+  --el-table-border-color: var(--el-border-color-light);
+}
+
+.main-card :deep(.el-table th.el-table__cell) {
+  font-size: 13px;
+}
+
+.main-card :deep(.el-table .el-table__row:hover td) {
+  background-color: var(--el-color-primary-light-9);
+}
+
+.main-card :deep(.el-table td.el-table__cell) {
+  padding: 8px 0;
 }
 
 .queue-usage {
